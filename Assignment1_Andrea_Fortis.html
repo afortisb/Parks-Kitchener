@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <!--title-->
+    <title>Kitchener Parks</title>
+    <!--Link to Leaflet CSS document-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet PinSearch plugin CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.pinsearch/src/Leaflet.PinSearch.css" crossorigin=""> 
+    <!--Link to Leaflet JS API-->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet PinSearch plugin JS -->
+    <script src="https://unpkg.com/leaflet.pinsearch/src/Leaflet.PinSearch.js" crossorigin=""></script> 
+
+    <!--Styling document elements, declaring the map to fill the entire page-->
+    <style type="text/css">
+        html, body, #mapid {
+        padding: 0;
+        margin: 0;
+        height: 100%;
+        width: 100%;
+      }
+      #header {
+        padding-left: 15px;
+        background-color:whitesmoke;
+        padding-bottom: 7px;
+        padding-top: 7px;
+      }
+      h2{
+        margin-top: 0px;
+        margin-bottom: 0px;
+        color: darkgreen;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="header">
+      <h2> Parks in Kitchener, ON</h2>
+    </div>
+    <!--Declare map div container to place the map inside on the page-->
+    <div id="mapid"></div>
+
+    <!--Javascript map functions-->
+    <script>
+      //Parks markers. The title is added for the pinSearch plugin.
+      //var iconOptions = {
+        //iconUrl: 'park.png',
+        //iconSize: [36, 40],
+      //};
+     //var customIcon = L.icon(iconOptions);
+      //var markerOptions = {icon: customIcon};
+
+      var victoria = L.marker([43.4458, -80.4987], {title: 'Victoria Park'}).bindPopup("Victoria Park"),
+          lakeside = L.marker([43.4335, -80.5003], {title: 'Lakeside Park'}).bindPopup("Lakeside Park"),
+          mcLennan = L.marker([43.4187, -80.4874], {title: 'McLennan Park'}).bindPopup("McLennan Park"),
+          montgomery = L.marker([43.4403, -80.4570], {title: 'Montgomery Park'}).bindPopup("Montgomery Park"),
+          upperCanada = L.marker([43.3961, -80.4361], {title: 'Upper Canada Park'}).bindPopup("Upper Canada Park"),
+          carlyle = L.marker([43.3926, -80.4510], {title: 'Carlyle Park'}).bindPopup("Carlyle Park"),
+          homerWatson = L.marker([43.4054, -80.4375], {title: 'Homer Watson Park'}).bindPopup("Homer Watson Park"),
+          schneider = L.marker([43.4228, -80.4145], {title: 'Schneider Park'}).bindPopup("Schneider Park"),
+          kuntz = L.marker([43.4011, -80.4176], {title: 'Kuntz Park'}).bindPopup("Kuntz Park"),
+          stanley = L.marker([43.4526, -80.4544], {title: 'Stanley Park'}).bindPopup("Stanley Park Conservation Area"),
+          idlewood = L.marker([43.4417, -80.4361], {title: 'Idlewood Park'}).bindPopup("Idlewood Park");
+
+      //Layer group, the parks marks are added to the layer group and now its possible to add or remove from the map at once.
+      var parks = L.layerGroup([victoria, lakeside, mcLennan, montgomery, upperCanada, carlyle, homerWatson, schneider, kuntz, stanley, idlewood]);
+
+      // Layers used for this map
+      var Thunderforest_Outdoors = L.tileLayer('https://{s}.tile.thunderforest.com/outdoors/{z}/{x}/{y}{r}.png?apikey={apikey}', {
+	    attribution: '&copy; <a href="http://www.thunderforest.com/">Thunderforest</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      apikey: '614efab1c5ec401abc5d618f000153a4',
+	    maxZoom: 18
+      });
+    
+      var osmHOT = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap contributors, Tiles style by Humanitarian OpenStreetMap Team hosted by OpenStreetMap France'});
+
+      //This create a map of the center of Kitchener with the default layers
+      var map = L.map('mapid', {
+        center: [43.4251, -80.4441],
+        zoom:  13,
+        layers: [Thunderforest_Outdoors, parks], //add the default layers
+      });
+      
+      // Displays a popup at downtown Kitchener.
+      var popup = L.popup()
+        .setLatLng([43.452969, -80.495064])
+        .setContent("Kitchener, Ontario")
+        .openOn(map);
+      
+      // PinSearch plugin: a Search bar with autocomplete on existing pins on the map. The onSearch function finds the markers by titles 
+      var searchBar = L.control.pinSearch({
+          position: 'topright',
+          placeholder: 'Search...',
+          onSearch: function(query) {
+          console.log('Search query:', query);
+            // Handle the search query here
+          },
+          focusOnMarker: true,
+          searchBarWidth: '200px',
+          searchBarHeight: '30px',
+          maxSearchResults: 4
+      }).addTo(map);
+        
+      //Objects, the first one contains the base layers and the second one contains the layer group(parks), this sets the text for the layer in the control.
+      var baseMaps = {
+          "Thunderforest": Thunderforest_Outdoors,
+          "OpenStreetMap.HOT": osmHOT
+      };  
+      var overlayMaps = {
+        "Parks": parks
+      };
+      //create a control layer, this gives users the ability to switch between different base layers and switch overlays on/off (parks)
+      var layerControl = L.control.layers(baseMaps, overlayMaps).addTo(map);
+    </script>
+  </body>
+</html>
